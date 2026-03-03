@@ -1,0 +1,1218 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EXCELLENCE 2030 — SAHAMOU Conseils</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+:root{
+  --or:#FF6B1A;--or2:#FF8C4A;--or-dim:rgba(255,107,26,.12);
+  --bl:#3B9FE8;--bl-dim:rgba(59,159,232,.12);
+  --gr:#7FD957;--gr-dim:rgba(127,217,87,.13);
+  --re:#E85555;--re-dim:rgba(232,85,85,.12);
+  --pu:#9B59B6;--am:#F39C12;
+  --bg:#0F0F12;--bg2:#16161C;--bg3:#1E1E26;
+  --sur:#2A2A35;--sur2:#32323F;
+  --txt:#F0F0F5;--txt2:#A0A0B0;--txt3:#5A5A70;
+  --bdr:rgba(255,255,255,.07);
+  --r:8px;--r2:5px;
+}
+html,body{height:100%;font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--txt);}
+
+/* ── LOGIN SCREEN ── */
+#login-screen{
+  min-height:100vh;display:flex;align-items:center;justify-content:center;
+  background:radial-gradient(ellipse at 20% 50%, rgba(255,107,26,.08) 0%, transparent 60%),
+             radial-gradient(ellipse at 80% 20%, rgba(59,159,232,.06) 0%, transparent 60%),
+             var(--bg);
+}
+.login-box{
+  width:420px;background:var(--bg2);border:1px solid var(--bdr);
+  border-radius:14px;overflow:hidden;
+}
+.login-head{
+  padding:36px 36px 28px;
+  background:linear-gradient(135deg,rgba(255,107,26,.1),rgba(59,159,232,.06));
+  border-bottom:1px solid var(--bdr);text-align:center;
+}
+.login-logo{font-family:'Syne',sans-serif;font-size:22px;font-weight:800;letter-spacing:1px;}
+.login-logo span{color:var(--or);}
+.login-sub{font-size:11px;color:var(--txt3);letter-spacing:2px;text-transform:uppercase;margin-top:4px;}
+.login-title{font-family:'Syne',sans-serif;font-size:17px;font-weight:700;margin-top:18px;}
+.login-desc{font-size:12px;color:var(--txt3);margin-top:4px;}
+.login-body{padding:28px 32px;}
+.tabs{display:flex;background:var(--bg3);border-radius:6px;padding:3px;margin-bottom:22px;}
+.tab{flex:1;text-align:center;padding:8px;font-size:12px;font-weight:500;border-radius:5px;cursor:pointer;color:var(--txt3);transition:all .18s;}
+.tab.on{background:var(--bg2);color:var(--txt);box-shadow:0 1px 4px rgba(0,0,0,.3);}
+.fg{margin-bottom:14px;}
+.fl{font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--txt3);margin-bottom:6px;display:block;}
+.fi{width:100%;background:var(--bg3);border:1px solid var(--bdr);border-radius:5px;padding:10px 14px;font-family:'DM Sans',sans-serif;font-size:13px;color:var(--txt);outline:none;transition:border-color .18s;}
+.fi:focus{border-color:var(--or);}
+.fi option{background:var(--bg2);}
+.fg2{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.btn-full{width:100%;padding:11px;background:var(--or);color:#fff;border:none;border-radius:6px;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:600;cursor:pointer;transition:all .18s;margin-top:4px;}
+.btn-full:hover{background:var(--or2);}
+.btn-full:disabled{opacity:.5;cursor:not-allowed;}
+.login-err{background:var(--re-dim);border:1px solid rgba(232,85,85,.2);border-radius:5px;padding:9px 12px;font-size:12px;color:var(--re);margin-bottom:12px;display:none;}
+.login-ok{background:var(--gr-dim);border:1px solid rgba(127,217,87,.2);border-radius:5px;padding:9px 12px;font-size:12px;color:var(--gr);margin-bottom:12px;display:none;}
+
+/* ── APP SHELL ── */
+#app{display:none;height:100vh;flex-direction:row;overflow:hidden;}
+#app.on{display:flex;}
+
+/* ── SIDEBAR ── */
+.sb{width:228px;flex-shrink:0;background:var(--bg2);border-right:1px solid var(--bdr);display:flex;flex-direction:column;height:100vh;}
+.sb-logo{padding:18px 16px 14px;border-bottom:1px solid var(--bdr);}
+.sb-w{font-family:'Syne',sans-serif;font-size:13.5px;font-weight:800;letter-spacing:.5px;}
+.sb-w span{color:var(--or);}
+.sb-tag{font-size:9.5px;color:var(--txt3);letter-spacing:1.5px;text-transform:uppercase;margin-top:2px;}
+.sb-nav{flex:1;overflow-y:auto;padding:10px 9px;}
+.sb-sec{font-size:9px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--txt3);padding:11px 8px 4px;}
+.ni{display:flex;align-items:center;gap:9px;padding:8px 10px;border-radius:var(--r2);cursor:pointer;transition:all .16s;color:var(--txt2);font-size:12.5px;margin-bottom:1px;position:relative;user-select:none;}
+.ni:hover{background:var(--sur);color:var(--txt);}
+.ni.on{background:var(--or-dim);color:var(--or);}
+.ni.on::before{content:'';position:absolute;left:0;top:25%;bottom:25%;width:3px;background:var(--or);border-radius:0 3px 3px 0;}
+.ni svg{width:15px;height:15px;flex-shrink:0;opacity:.7;}
+.ni.on svg{opacity:1;}
+.nb{margin-left:auto;font-size:10px;font-weight:700;padding:1px 6px;border-radius:8px;min-width:18px;text-align:center;}
+.nb-or{background:var(--or);color:#fff;}
+.nb-re{background:var(--re);color:#fff;}
+.nb-bl{background:var(--bl);color:#fff;}
+.sb-user{padding:12px 14px;border-top:1px solid var(--bdr);}
+.su{display:flex;align-items:center;gap:9px;}
+.su-av{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-size:11px;font-weight:800;color:#fff;flex-shrink:0;}
+.su-name{font-size:12px;font-weight:500;}
+.su-role{font-size:10px;color:var(--txt3);}
+.su-logout{margin-left:auto;background:none;border:none;color:var(--txt3);cursor:pointer;font-size:14px;padding:4px;border-radius:4px;transition:color .15s;}
+.su-logout:hover{color:var(--re);}
+
+/* ── MAIN ── */
+.main{flex:1;overflow:hidden;display:flex;flex-direction:column;}
+.views{flex:1;overflow:hidden;}
+.view{display:none;height:100%;overflow-y:auto;padding:22px 26px;}
+.view.on{display:block;}
+
+/* ── TOPBAR ── */
+.tb{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;}
+.tb h1{font-family:'Syne',sans-serif;font-size:19px;font-weight:700;}
+.tb p{font-size:11.5px;color:var(--txt3);margin-top:2px;}
+.tb-r{display:flex;gap:7px;align-items:center;}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:7px 15px;border-radius:var(--r2);font-family:'DM Sans',sans-serif;font-size:12px;font-weight:500;cursor:pointer;border:none;transition:all .16s;}
+.btn-p{background:var(--or);color:#fff;}
+.btn-p:hover{background:var(--or2);}
+.btn-g{background:var(--sur);color:var(--txt2);border:1px solid var(--bdr);}
+.btn-g:hover{background:var(--sur2);color:var(--txt);}
+.btn-sm{padding:5px 11px;font-size:11px;}
+
+/* ── KPI GRID ── */
+.kpi-g{display:grid;grid-template-columns:repeat(4,1fr);gap:13px;margin-bottom:20px;}
+.kc{background:var(--bg2);border:1px solid var(--bdr);border-radius:var(--r);padding:16px;position:relative;overflow:hidden;transition:transform .16s;}
+.kc:hover{transform:translateY(-2px);}
+.kc::after{content:'';position:absolute;top:-8px;right:-8px;width:54px;height:54px;border-radius:50%;opacity:.14;}
+.kc.or::after{background:var(--or);}
+.kc.bl::after{background:var(--bl);}
+.kc.gr::after{background:var(--gr);}
+.kc.re::after{background:var(--re);}
+.kc-lbl{font-size:10px;font-weight:600;letter-spacing:1.2px;text-transform:uppercase;color:var(--txt3);margin-bottom:7px;}
+.kc-val{font-family:'Syne',sans-serif;font-size:28px;font-weight:700;line-height:1;}
+.kc.or .kc-val{color:var(--or);}
+.kc.bl .kc-val{color:var(--bl);}
+.kc.gr .kc-val{color:var(--gr);}
+.kc.re .kc-val{color:var(--re);}
+.kc-sub{font-size:10.5px;color:var(--txt3);margin-top:5px;}
+
+/* ── CARD ── */
+.card{background:var(--bg2);border:1px solid var(--bdr);border-radius:var(--r);overflow:hidden;margin-bottom:14px;}
+.ch{display:flex;align-items:center;justify-content:space-between;padding:13px 17px;border-bottom:1px solid var(--bdr);}
+.ch-t{font-family:'Syne',sans-serif;font-size:13px;font-weight:600;}
+.cb{padding:16px;}
+.g2{display:grid;grid-template-columns:1.7fr 1fr;gap:14px;}
+.g22{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;}
+
+/* ── TABLE ── */
+.twrap{overflow-x:auto;}
+table{width:100%;border-collapse:collapse;}
+thead tr{border-bottom:1px solid var(--bdr);}
+th{font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--txt3);padding:9px 14px;text-align:left;}
+tbody tr{border-bottom:1px solid var(--bdr);cursor:pointer;transition:background .13s;}
+tbody tr:last-child{border-bottom:none;}
+tbody tr:hover{background:var(--sur);}
+td{padding:10px 14px;font-size:12.5px;color:var(--txt2);}
+td.b{font-weight:500;color:var(--txt);}
+
+/* ── BADGE ── */
+.bdg{display:inline-flex;align-items:center;font-size:10.5px;font-weight:700;padding:2px 8px;border-radius:4px;}
+.bor{background:var(--or-dim);color:var(--or);}
+.bbl{background:var(--bl-dim);color:var(--bl);}
+.bgr{background:var(--gr-dim);color:var(--gr);}
+.bre{background:var(--re-dim);color:var(--re);}
+.bgy{background:rgba(255,255,255,.06);color:var(--txt3);}
+.bpu{background:rgba(155,89,182,.12);color:var(--pu);}
+.bam{background:rgba(243,156,18,.12);color:var(--am);}
+
+/* ── PROGRESS ── */
+.pw{background:var(--sur);border-radius:8px;overflow:hidden;}
+.pb-bar{border-radius:8px;transition:width .5s ease;}
+
+/* ── KANBAN ── */
+.kb-wrap{overflow-x:auto;padding-bottom:10px;}
+.kb{display:flex;gap:11px;min-width:max-content;}
+.kcol{width:225px;flex-shrink:0;}
+.kch{padding:8px 11px;border-radius:var(--r2) var(--r2) 0 0;display:flex;align-items:center;justify-content:space-between;}
+.kch-l{font-size:9.5px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;}
+.kch-n{font-size:10px;font-weight:700;padding:2px 6px;border-radius:8px;}
+.kb-body{background:var(--bg3);border-radius:0 0 var(--r) var(--r);padding:7px;min-height:60px;display:flex;flex-direction:column;gap:6px;}
+.kcard{background:var(--bg2);border:1px solid var(--bdr);border-radius:var(--r2);padding:10px 11px;cursor:pointer;transition:all .16s;position:relative;}
+.kcard:hover{border-color:var(--or);transform:translateY(-1px);box-shadow:0 4px 16px rgba(255,107,26,.1);}
+.kcard-ref{font-size:9px;font-weight:700;color:var(--txt3);letter-spacing:.8px;margin-bottom:4px;}
+.kcard-name{font-size:12px;font-weight:500;color:var(--txt);line-height:1.3;margin-bottom:6px;}
+.kcard-foot{display:flex;align-items:center;gap:4px;flex-wrap:wrap;}
+.ktag{font-size:9.5px;font-weight:600;padding:2px 6px;border-radius:3px;}
+.kcard-av{width:18px;height:18px;border-radius:50%;font-size:7px;font-weight:800;display:flex;align-items:center;justify-content:center;color:#fff;margin-left:auto;flex-shrink:0;}
+.kalert{position:absolute;top:7px;right:7px;width:6px;height:6px;border-radius:50%;background:var(--re);}
+.kdays{font-size:9.5px;color:var(--txt3);margin-top:5px;}
+
+/* ── CONSULTANT CARDS ── */
+.cc-g{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;}
+.cc{background:var(--bg3);border:1px solid var(--bdr);border-radius:var(--r);padding:14px;cursor:pointer;transition:all .16s;}
+.cc:hover{border-color:var(--or);background:var(--bg2);}
+.cc-av{width:38px;height:38px;border-radius:50%;font-family:'Syne',sans-serif;font-size:13px;font-weight:800;display:flex;align-items:center;justify-content:center;color:#fff;margin-bottom:8px;}
+.cc-name{font-family:'Syne',sans-serif;font-size:12.5px;font-weight:600;}
+.cc-role{font-size:10px;color:var(--txt3);margin-bottom:10px;}
+.cc-s{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:9px;}
+.cs{background:var(--bg2);border-radius:5px;padding:7px 9px;}
+.cs-v{font-family:'Syne',sans-serif;font-size:15px;font-weight:700;line-height:1;}
+.cs-l{font-size:9px;color:var(--txt3);margin-top:2px;}
+
+/* ── PANEL LATERAL ── */
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.52);z-index:200;display:none;justify-content:flex-end;}
+.ov.on{display:flex;}
+.panel{width:480px;height:100vh;background:var(--bg2);border-left:1px solid var(--bdr);overflow-y:auto;animation:sli .22s ease;}
+@keyframes sli{from{transform:translateX(100%)}to{transform:translateX(0)}}
+.ph{padding:18px 20px;border-bottom:1px solid var(--bdr);display:flex;align-items:flex-start;justify-content:space-between;position:sticky;top:0;background:var(--bg2);z-index:5;}
+.ph-ref{font-size:10px;color:var(--or);font-weight:700;letter-spacing:1px;margin-bottom:3px;}
+.ph-title{font-family:'Syne',sans-serif;font-size:16px;font-weight:700;}
+.pcls{width:28px;height:28px;border-radius:50%;background:var(--sur);border:none;cursor:pointer;color:var(--txt2);font-size:13px;display:flex;align-items:center;justify-content:center;transition:all .16s;}
+.pcls:hover{background:var(--re);color:#fff;}
+.pb2{padding:18px 20px;}
+.ps{margin-bottom:18px;}
+.ps-t{font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--txt3);margin-bottom:9px;display:flex;align-items:center;gap:7px;}
+.ps-t::after{content:'';flex:1;height:1px;background:var(--bdr);}
+.pi-g{display:grid;grid-template-columns:1fr 1fr;gap:7px;}
+.pi{background:var(--bg3);border-radius:5px;padding:9px 11px;}
+.pi-l{font-size:9px;color:var(--txt3);text-transform:uppercase;letter-spacing:.8px;margin-bottom:2px;}
+.pi-v{font-size:12.5px;font-weight:500;}
+
+/* ── TIMELINE ── */
+.tl{position:relative;padding-left:20px;}
+.tl::before{content:'';position:absolute;left:5px;top:5px;bottom:5px;width:2px;background:var(--bdr);}
+.tli{position:relative;padding:0 0 16px 16px;}
+.tli:last-child{padding-bottom:0;}
+.tlid{position:absolute;left:-14px;top:3px;width:12px;height:12px;border-radius:50%;border:2px solid var(--bdr);background:var(--bg2);}
+.tlid.done{background:var(--gr);border-color:var(--gr);}
+.tlid.act{background:var(--or);border-color:var(--or);box-shadow:0 0 0 3px var(--or-dim);}
+.tli-l{font-size:12px;font-weight:500;}
+.tli-s{font-size:10.5px;color:var(--txt3);margin-top:1px;}
+
+/* ── CHECKLIST ── */
+.cl{display:flex;flex-direction:column;gap:6px;}
+.cli{display:flex;align-items:center;gap:8px;padding:8px 10px;background:var(--bg3);border-radius:5px;border:1px solid var(--bdr);cursor:pointer;transition:all .13s;}
+.cli.ck{border-color:rgba(127,217,87,.2);background:rgba(127,217,87,.05);}
+.cli.miss{border-color:rgba(232,85,85,.2);background:rgba(232,85,85,.04);}
+.cli-box{width:15px;height:15px;border-radius:3px;border:1.5px solid var(--txt3);flex-shrink:0;display:flex;align-items:center;justify-content:center;transition:all .13s;}
+.cli.ck .cli-box{background:var(--gr);border-color:var(--gr);}
+.cli.miss .cli-box{border-color:var(--re);}
+.cli-lbl{font-size:11.5px;color:var(--txt2);flex:1;}
+.cli.ck .cli-lbl{color:var(--txt3);text-decoration:line-through;}
+.cli-st{font-size:10px;font-weight:700;}
+.cli.ck .cli-st{color:var(--gr);}
+.cli.miss .cli-st{color:var(--re);}
+
+/* ── MODAL ── */
+.mover{position:fixed;inset:0;background:rgba(0,0,0,.62);z-index:300;display:none;align-items:center;justify-content:center;}
+.mover.on{display:flex;}
+.modal{background:var(--bg2);border:1px solid var(--bdr);border-radius:10px;width:500px;max-height:88vh;overflow-y:auto;animation:pop .2s ease;}
+@keyframes pop{from{opacity:0;transform:scale(.95)}to{opacity:1;transform:scale(1)}}
+.mh{padding:18px 20px;border-bottom:1px solid var(--bdr);display:flex;align-items:center;justify-content:space-between;}
+.mh-t{font-family:'Syne',sans-serif;font-size:14px;font-weight:700;}
+.mb2{padding:18px 20px;}
+.fg2{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.mf{padding:13px 20px;border-top:1px solid var(--bdr);display:flex;gap:8px;justify-content:flex-end;}
+
+/* ── ALERTS ── */
+.al-list{display:flex;flex-direction:column;gap:7px;}
+.ali{display:flex;align-items:flex-start;gap:9px;padding:10px 13px;background:var(--bg3);border-radius:var(--r2);border-left:3px solid var(--re);}
+.ali.w{border-color:var(--or);}
+.ali.i{border-color:var(--bl);}
+.ali-dot{width:7px;height:7px;border-radius:50%;margin-top:4px;flex-shrink:0;background:var(--re);}
+.ali.w .ali-dot{background:var(--or);}
+.ali.i .ali-dot{background:var(--bl);}
+.ali-t{font-size:12px;font-weight:500;color:var(--txt);}
+.ali-s{font-size:10.5px;color:var(--txt3);margin-top:2px;}
+
+/* ── AGENDA ── */
+.ag-list{display:flex;flex-direction:column;gap:6px;}
+.ag-it{display:flex;align-items:center;gap:10px;padding:8px 11px;background:var(--bg3);border-radius:5px;border-left:3px solid transparent;}
+.ag-it.or{border-color:var(--or);}
+.ag-it.bl{border-color:var(--bl);}
+.ag-it.re{border-color:var(--re);}
+.ag-it.gr{border-color:var(--gr);}
+.ag-t{font-size:10px;font-weight:700;color:var(--txt3);width:40px;flex-shrink:0;}
+.ag-d{font-size:12px;font-weight:500;color:var(--txt);}
+.ag-s{font-size:10px;color:var(--txt3);}
+
+/* ── BAR CHART ── */
+.bch{display:flex;align-items:flex-end;gap:6px;height:80px;}
+.bg2x{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;}
+.bar{width:100%;border-radius:3px 3px 0 0;transition:height .4s ease;}
+.blbl{font-size:9.5px;color:var(--txt3);}
+
+/* ── TOAST ── */
+.tw{position:fixed;top:14px;right:14px;z-index:500;display:flex;flex-direction:column;gap:6px;}
+.tst{background:var(--bg2);border:1px solid var(--bdr);border-radius:6px;padding:9px 13px;display:flex;align-items:center;gap:8px;min-width:250px;animation:tin .22s ease;box-shadow:0 8px 26px rgba(0,0,0,.4);}
+.tst.or{border-left:3px solid var(--or);}
+.tst.gr{border-left:3px solid var(--gr);}
+.tst.re{border-left:3px solid var(--re);}
+.tst.bl{border-left:3px solid var(--bl);}
+@keyframes tin{from{opacity:0;transform:translateX(12px)}to{opacity:1;transform:translateX(0)}}
+.tst-msg{font-size:11.5px;color:var(--txt);}
+
+/* ── STAT ROW ── */
+.sr{display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--bdr);}
+.sr:last-child{border:none;}
+
+/* ── LOADING ── */
+.loading{display:flex;align-items:center;justify-content:center;height:120px;color:var(--txt3);font-size:13px;gap:10px;}
+.spin{width:16px;height:16px;border:2px solid var(--bdr);border-top-color:var(--or);border-radius:50%;animation:spin .7s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+::-webkit-scrollbar{width:4px;height:4px;}
+::-webkit-scrollbar-track{background:transparent;}
+::-webkit-scrollbar-thumb{background:var(--sur2);border-radius:4px;}
+</style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════════
+     LOGIN
+══════════════════════════════════════════ -->
+<div id="login-screen">
+  <div class="login-box">
+    <div class="login-head">
+      <div class="login-logo">SAHAMOU <span>CONSEILS</span></div>
+      <div class="login-sub">Excellence 2030</div>
+      <div class="login-title">Accès à la plateforme</div>
+      <div class="login-desc">Conseil juridique · Comptable · Fiscal</div>
+    </div>
+    <div class="login-body">
+      <div class="tabs">
+        <div class="tab on" id="tab-login" onclick="switchTab('login')">Connexion</div>
+        <div class="tab" id="tab-register" onclick="switchTab('register')">Créer un compte</div>
+      </div>
+
+      <div id="login-err" class="login-err"></div>
+      <div id="login-ok" class="login-ok"></div>
+
+      <!-- CONNEXION -->
+      <div id="form-login">
+        <div class="fg">
+          <label class="fl">Adresse e-mail</label>
+          <input class="fi" id="l-email" type="email" placeholder="votre@email.com" autocomplete="email">
+        </div>
+        <div class="fg">
+          <label class="fl">Mot de passe</label>
+          <input class="fi" id="l-pass" type="password" placeholder="••••••••" autocomplete="current-password">
+        </div>
+        <button class="btn-full" id="btn-login" onclick="doLogin()">Se connecter →</button>
+      </div>
+
+      <!-- INSCRIPTION -->
+      <div id="form-register" style="display:none">
+        <div class="fg2">
+          <div class="fg">
+            <label class="fl">Nom <span style="color:var(--or)">●</span></label>
+            <input class="fi" id="r-nom" placeholder="KONAN">
+          </div>
+          <div class="fg">
+            <label class="fl">Prénom <span style="color:var(--or)">●</span></label>
+            <input class="fi" id="r-prenom" placeholder="Fatoumata">
+          </div>
+        </div>
+        <div class="fg">
+          <label class="fl">E-mail <span style="color:var(--or)">●</span></label>
+          <input class="fi" id="r-email" type="email" placeholder="votre@sahamouconseils.com">
+        </div>
+        <div class="fg">
+          <label class="fl">Mot de passe <span style="color:var(--or)">●</span></label>
+          <input class="fi" id="r-pass" type="password" placeholder="Minimum 8 caractères">
+        </div>
+        <div class="fg2">
+          <div class="fg">
+            <label class="fl">Rôle</label>
+            <select class="fi" id="r-role">
+              <option value="consultant">Consultant</option>
+              <option value="juriste">Juriste</option>
+              <option value="comptable">Comptable</option>
+              <option value="manager">Manager</option>
+              <option value="dg">Directeur Général</option>
+            </select>
+          </div>
+          <div class="fg">
+            <label class="fl">Département</label>
+            <input class="fi" id="r-dept" placeholder="Juridique / Fiscal...">
+          </div>
+        </div>
+        <button class="btn-full" id="btn-register" onclick="doRegister()">Créer mon compte →</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     APP
+══════════════════════════════════════════ -->
+<div id="app">
+  <nav class="sb">
+    <div class="sb-logo">
+      <div class="sb-w">SAHAMOU <span>CONSEILS</span></div>
+      <div class="sb-tag">Excellence 2030</div>
+    </div>
+    <div class="sb-nav">
+      <div class="sb-sec">Principal</div>
+      <div class="ni on" data-v="dashboard">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+        <span>Tableau de bord</span>
+      </div>
+      <div class="ni" data-v="kanban">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="5" height="18" rx="1"/><rect x="10" y="3" width="5" height="12" rx="1"/><rect x="17" y="3" width="5" height="15" rx="1"/></svg>
+        <span>Dossiers</span>
+        <span class="nb nb-or" id="nb-dos">0</span>
+      </div>
+      <div class="ni" data-v="equipe">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="7" r="4"/><path d="M3 21v-2a4 4 0 014-4h4a4 4 0 014 4v2"/><path d="M16 3.13a4 4 0 010 7.75M21 21v-2a4 4 0 00-3-3.87"/></svg>
+        <span>Équipe</span>
+      </div>
+      <div class="ni" data-v="alertes">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg>
+        <span>Alertes</span>
+        <span class="nb nb-re" id="nb-al">0</span>
+      </div>
+      <div class="sb-sec">Modules</div>
+      <div class="ni" data-v="clients">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        <span>Clients</span>
+      </div>
+      <div class="ni" data-v="factures">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>
+        <span>Facturation</span>
+      </div>
+    </div>
+    <div class="sb-user">
+      <div class="su">
+        <div class="su-av" id="su-av" style="background:var(--or)">?</div>
+        <div><div class="su-name" id="su-name">Chargement...</div><div class="su-role" id="su-role">—</div></div>
+        <button class="su-logout" onclick="doLogout()" title="Déconnexion">⏻</button>
+      </div>
+    </div>
+  </nav>
+
+  <div class="main">
+    <div class="views">
+
+      <!-- DASHBOARD -->
+      <div class="view on" id="v-dashboard">
+        <div class="tb">
+          <div><h1>Tableau de bord</h1><p id="date-str"></p></div>
+          <div class="tb-r">
+            <button class="btn btn-g btn-sm" onclick="toast('Fonctionnalité bientôt disponible','or')">📊 Exporter</button>
+            <button class="btn btn-p btn-sm" onclick="openModal()">+ Nouveau dossier</button>
+          </div>
+        </div>
+        <div class="kpi-g">
+          <div class="kc or"><div class="kc-lbl">Dossiers actifs</div><div class="kc-val" id="kv-dos">—</div><div class="kc-sub" id="ks-dos"> </div></div>
+          <div class="kc bl"><div class="kc-lbl">Membres équipe</div><div class="kc-val" id="kv-eq">—</div><div class="kc-sub">Utilisateurs connectés</div></div>
+          <div class="kc gr"><div class="kc-lbl">Clients actifs</div><div class="kc-val" id="kv-cl">—</div><div class="kc-sub">Dans la base</div></div>
+          <div class="kc re"><div class="kc-lbl">Alertes</div><div class="kc-val" id="kv-al">—</div><div class="kc-sub">Dossiers en retard</div></div>
+        </div>
+        <div class="g2">
+          <div class="card">
+            <div class="ch"><div class="ch-t">Dossiers récents</div><button class="btn btn-g btn-sm" onclick="goTo('kanban')">Voir tout →</button></div>
+            <div class="cb" id="dash-dos"><div class="loading"><div class="spin"></div>Chargement...</div></div>
+          </div>
+          <div class="card">
+            <div class="ch"><div class="ch-t">📅 Agenda du jour</div></div>
+            <div class="cb">
+              <div class="ag-list">
+                <div class="ag-it or"><div class="ag-t">09:00</div><div><div class="ag-d">Revue hebdo équipe</div><div class="ag-s">Salle A · 45 min</div></div></div>
+                <div class="ag-it bl"><div class="ag-t">10:30</div><div><div class="ag-d">Remise documents client</div><div class="ag-s">Bureau direction</div></div></div>
+                <div class="ag-it re"><div class="ag-t">14:00</div><div><div class="ag-d">⚠️ Relance dossier urgent</div><div class="ag-s">Appel DGI prévu</div></div></div>
+                <div class="ag-it gr"><div class="ag-t">15:30</div><div><div class="ag-d">Nouvelle consultation client</div><div class="ag-s">Création SARL</div></div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="g22">
+          <div class="card">
+            <div class="ch"><div class="ch-t">👥 Équipe</div><button class="btn btn-g btn-sm" onclick="goTo('equipe')">Voir →</button></div>
+            <div class="cb" id="dash-equipe"><div class="loading"><div class="spin"></div>Chargement...</div></div>
+          </div>
+          <div class="card">
+            <div class="ch"><div class="ch-t">⚠️ Alertes récentes</div></div>
+            <div class="cb" id="dash-alerts"><div class="loading"><div class="spin"></div>Chargement...</div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- KANBAN -->
+      <div class="view" id="v-kanban">
+        <div class="tb">
+          <div><h1>Dossiers de création</h1><p id="kb-p">Chargement...</p></div>
+          <div class="tb-r">
+            <button class="btn btn-p btn-sm" onclick="openModal()">+ Nouveau dossier</button>
+          </div>
+        </div>
+        <div class="kb-wrap"><div class="kb" id="kanban-board"><div class="loading"><div class="spin"></div>Chargement...</div></div></div>
+      </div>
+
+      <!-- EQUIPE -->
+      <div class="view" id="v-equipe">
+        <div class="tb">
+          <div><h1>Équipe</h1><p id="eq-p">Membres de SAHAMOU Conseils</p></div>
+        </div>
+        <div class="cc-g" id="equipe-grid"><div class="loading"><div class="spin"></div>Chargement...</div></div>
+      </div>
+
+      <!-- ALERTES -->
+      <div class="view" id="v-alertes">
+        <div class="tb"><div><h1>Alertes</h1><p id="al-p">Dossiers nécessitant une intervention</p></div></div>
+        <div class="card"><div class="cb"><div class="al-list" id="alertes-list"><div class="loading"><div class="spin"></div>Chargement...</div></div></div></div>
+      </div>
+
+      <!-- CLIENTS -->
+      <div class="view" id="v-clients">
+        <div class="tb">
+          <div><h1>Clients</h1><p id="cl-p">Portefeuille clients</p></div>
+          <div class="tb-r"><button class="btn btn-p btn-sm" onclick="openModalClient()">+ Nouveau client</button></div>
+        </div>
+        <div class="card"><div class="twrap"><table><thead><tr><th>Nom</th><th>Type</th><th>Statut</th><th>Téléphone</th><th>Ajouté le</th></tr></thead><tbody id="clients-body"><tr><td colspan="5"><div class="loading"><div class="spin"></div>Chargement...</div></td></tr></tbody></table></div></div>
+      </div>
+
+      <!-- FACTURES -->
+      <div class="view" id="v-factures">
+        <div class="tb">
+          <div><h1>Facturation</h1><p id="fac-p">Suivi des factures</p></div>
+          <div class="tb-r"><button class="btn btn-p btn-sm" onclick="openModalFacture()">+ Nouvelle facture</button></div>
+        </div>
+        <div class="card"><div class="twrap"><table><thead><tr><th>N° Facture</th><th>Client</th><th>Description</th><th>Montant</th><th>Statut</th><th>Échéance</th></tr></thead><tbody id="factures-body"><tr><td colspan="6"><div class="loading"><div class="spin"></div>Chargement...</div></td></tr></tbody></table></div></div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- PANEL LATERAL -->
+<div class="ov" id="ov" onclick="closePanel(event)">
+  <div class="panel" id="panel">
+    <div class="ph">
+      <div><div class="ph-ref" id="ph-ref"></div><div class="ph-title" id="ph-title"></div><div style="margin-top:6px" id="ph-bdg"></div></div>
+      <button class="pcls" onclick="closePanel()">✕</button>
+    </div>
+    <div class="pb2" id="panel-body"></div>
+  </div>
+</div>
+
+<!-- MODAL DOSSIER -->
+<div class="mover" id="m-dossier" onclick="closeMd(event,'m-dossier')">
+  <div class="modal">
+    <div class="mh"><div class="mh-t">Nouveau dossier de création</div><button class="pcls" onclick="closeM('m-dossier')">✕</button></div>
+    <div class="mb2">
+      <div class="fg2">
+        <div class="fg"><label class="fl">Raison sociale <span style="color:var(--or)">●</span></label><input class="fi" id="d-rs" placeholder="Ex : COMOÉ DISTRIBUTION"></div>
+        <div class="fg"><label class="fl">Forme juridique <span style="color:var(--or)">●</span></label><select class="fi" id="d-fj"><option value="">Choisir...</option><option>SARL</option><option>SAS</option><option>SA</option></select></div>
+        <div class="fg"><label class="fl">Capital (FCFA)</label><input class="fi" id="d-cap" type="number" placeholder="1 000 000"></div>
+        <div class="fg"><label class="fl">Régime fiscal</label><select class="fi" id="d-rf"><option>TEE</option><option selected>RME</option><option>RSI</option><option>RNI</option><option>DGE</option></select></div>
+      </div>
+      <div class="fg"><label class="fl">Nom du client</label><input class="fi" id="d-cl" placeholder="Ex : KONAN Adjoua Marie"></div>
+      <div class="fg"><label class="fl">Notes internes</label><textarea class="fi" id="d-notes" placeholder="Remarques..." style="height:70px;resize:vertical"></textarea></div>
+    </div>
+    <div class="mf">
+      <button class="btn btn-g" onclick="closeM('m-dossier')">Annuler</button>
+      <button class="btn btn-p" id="btn-crd" onclick="createDossier()">Créer le dossier →</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL CLIENT -->
+<div class="mover" id="m-client" onclick="closeMd(event,'m-client')">
+  <div class="modal">
+    <div class="mh"><div class="mh-t">Nouveau client</div><button class="pcls" onclick="closeM('m-client')">✕</button></div>
+    <div class="mb2">
+      <div class="fg"><label class="fl">Nom <span style="color:var(--or)">●</span></label><input class="fi" id="c-nom" placeholder="Nom ou raison sociale"></div>
+      <div class="fg2">
+        <div class="fg"><label class="fl">Type</label><select class="fi" id="c-type"><option>Particulier</option><option>Entreprise</option><option>Cabinet</option><option>ONG</option></select></div>
+        <div class="fg"><label class="fl">Statut</label><select class="fi" id="c-st"><option>Prospect</option><option>Actif</option><option>En attente</option></select></div>
+      </div>
+      <div class="fg"><label class="fl">Téléphone</label><input class="fi" id="c-tel" placeholder="+225 07 00 00 00 00"></div>
+      <div class="fg"><label class="fl">Email</label><input class="fi" id="c-email" type="email" placeholder="client@email.com"></div>
+    </div>
+    <div class="mf">
+      <button class="btn btn-g" onclick="closeM('m-client')">Annuler</button>
+      <button class="btn btn-p" onclick="createClient()">Ajouter →</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL FACTURE -->
+<div class="mover" id="m-facture" onclick="closeMd(event,'m-facture')">
+  <div class="modal">
+    <div class="mh"><div class="mh-t">Nouvelle facture</div><button class="pcls" onclick="closeM('m-facture')">✕</button></div>
+    <div class="mb2">
+      <div class="fg2">
+        <div class="fg"><label class="fl">N° Facture <span style="color:var(--or)">●</span></label><input class="fi" id="f-num" placeholder="FAC-2026-001"></div>
+        <div class="fg"><label class="fl">Client</label><input class="fi" id="f-cl" placeholder="Nom du client"></div>
+      </div>
+      <div class="fg"><label class="fl">Description</label><input class="fi" id="f-desc" placeholder="Ex : Création SARL"></div>
+      <div class="fg2">
+        <div class="fg"><label class="fl">Montant (FCFA) <span style="color:var(--or)">●</span></label><input class="fi" id="f-mt" type="number" placeholder="500 000"></div>
+        <div class="fg"><label class="fl">Échéance</label><input class="fi" id="f-ech" type="date"></div>
+      </div>
+    </div>
+    <div class="mf">
+      <button class="btn btn-g" onclick="closeM('m-facture')">Annuler</button>
+      <button class="btn btn-p" onclick="createFacture()">Enregistrer →</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOASTS -->
+<div class="tw" id="tw"></div>
+
+<script>
+// ════════════════════════════════════════════
+// SUPABASE INIT
+// ════════════════════════════════════════════
+const SUPA_URL = 'https://czavyvpmnxfqhpshkjay.supabase.co';
+const SUPA_KEY = 'sb_publishable_zHD3wKoBvth3AOcBb1GuIA_Uh_YTjGs';
+const { createClient } = supabase;
+const db = createClient(SUPA_URL, SUPA_KEY);
+
+let currentUser = null;
+let currentProfil = null;
+
+// ════════════════════════════════════════════
+// JALONS
+// ════════════════════════════════════════════
+const JALONS = [
+  {code:'J0',lbl:'Prise en charge',col:'#5A5A70',bg:'rgba(90,90,112,.15)'},
+  {code:'J1',lbl:'Collecte pièces',col:'#9B59B6',bg:'rgba(155,89,182,.15)'},
+  {code:'J2',lbl:'Vérif. juridique',col:'#3B9FE8',bg:'rgba(59,159,232,.15)'},
+  {code:'J3',lbl:'Dépôt CEPICI',col:'#FF6B1A',bg:'rgba(255,107,26,.15)'},
+  {code:'J4',lbl:'Suivi immatric.',col:'#F39C12',bg:'rgba(243,156,18,.15)'},
+  {code:'J5',lbl:'Remise documents',col:'#7FD957',bg:'rgba(127,217,87,.15)'},
+  {code:'J6',lbl:'Clôture & Factu.',col:'#2ECC71',bg:'rgba(46,204,113,.15)'},
+];
+
+const PIECES_DEFAULT = [
+  "CNI (associés & gérant)",
+  "Extrait de naissance",
+  "Plan de localisation",
+  "Facture CIE ou SODECI",
+  "Justificatif résidence associés",
+  "Attestation dépôt capital",
+  "Casier judiciaire (Bulletin N°3)",
+];
+
+const ROLE_LABELS = {dg:'Directeur Général',manager:'Manager',consultant:'Consultant',juriste:'Juriste',comptable:'Comptable'};
+const CONS_COLORS = ['#FF6B1A','#3B9FE8','#7FD957','#9B59B6','#F39C12','#E85555','#2ECC71'];
+
+// ════════════════════════════════════════════
+// AUTH
+// ════════════════════════════════════════════
+function switchTab(t){
+  document.getElementById('tab-login').classList.toggle('on', t==='login');
+  document.getElementById('tab-register').classList.toggle('on', t==='register');
+  document.getElementById('form-login').style.display = t==='login'?'block':'none';
+  document.getElementById('form-register').style.display = t==='register'?'block':'none';
+  hideMsg();
+}
+
+function showErr(msg){
+  const el = document.getElementById('login-err');
+  el.textContent = msg; el.style.display = 'block';
+  document.getElementById('login-ok').style.display = 'none';
+}
+function showOk(msg){
+  const el = document.getElementById('login-ok');
+  el.textContent = msg; el.style.display = 'block';
+  document.getElementById('login-err').style.display = 'none';
+}
+function hideMsg(){
+  document.getElementById('login-err').style.display = 'none';
+  document.getElementById('login-ok').style.display = 'none';
+}
+
+async function doLogin(){
+  const email = document.getElementById('l-email').value.trim();
+  const pass = document.getElementById('l-pass').value;
+  if(!email||!pass){showErr('Veuillez remplir tous les champs.');return;}
+  const btn = document.getElementById('btn-login');
+  btn.disabled = true; btn.textContent = 'Connexion...';
+  const {data,error} = await db.auth.signInWithPassword({email, password:pass});
+  btn.disabled = false; btn.textContent = 'Se connecter →';
+  if(error){showErr('Email ou mot de passe incorrect.');return;}
+  await initApp(data.user);
+}
+
+async function doRegister(){
+  const nom = document.getElementById('r-nom').value.trim();
+  const prenom = document.getElementById('r-prenom').value.trim();
+  const email = document.getElementById('r-email').value.trim();
+  const pass = document.getElementById('r-pass').value;
+  const role = document.getElementById('r-role').value;
+  const dept = document.getElementById('r-dept').value.trim();
+  if(!nom||!prenom||!email||!pass){showErr('Veuillez remplir tous les champs obligatoires.');return;}
+  if(pass.length < 8){showErr('Le mot de passe doit contenir au moins 8 caractères.');return;}
+  const initiales = (prenom[0]||'')+(nom[0]||'');
+  const couleur = CONS_COLORS[Math.floor(Math.random()*CONS_COLORS.length)];
+  const btn = document.getElementById('btn-register');
+  btn.disabled = true; btn.textContent = 'Création...';
+  const {data,error} = await db.auth.signUp({
+    email, password:pass,
+    options:{data:{nom,prenom,role,departement:dept,initiales:initiales.toUpperCase(),couleur}}
+  });
+  btn.disabled = false; btn.textContent = 'Créer mon compte →';
+  if(error){showErr(error.message);return;}
+  showOk('Compte créé ! Vérifiez votre email pour confirmer, puis connectez-vous.');
+  switchTab('login');
+}
+
+async function doLogout(){
+  await db.auth.signOut();
+  currentUser = null; currentProfil = null;
+  document.getElementById('app').classList.remove('on');
+  document.getElementById('login-screen').style.display = 'flex';
+}
+
+// ════════════════════════════════════════════
+// INIT APP
+// ════════════════════════════════════════════
+async function initApp(user){
+  currentUser = user;
+  document.getElementById('login-screen').style.display = 'none';
+  document.getElementById('app').classList.add('on');
+
+  // Charger profil
+  const {data:profil} = await db.from('profils').select('*').eq('id',user.id).single();
+  currentProfil = profil;
+
+  if(profil){
+    const av = document.getElementById('su-av');
+    av.textContent = profil.avatar_initiales||'?';
+    av.style.background = profil.avatar_couleur||'var(--or)';
+    document.getElementById('su-name').textContent = (profil.prenom+' '+profil.nom).trim()||user.email;
+    document.getElementById('su-role').textContent = ROLE_LABELS[profil.role]||profil.role;
+  } else {
+    document.getElementById('su-name').textContent = user.email;
+  }
+
+  // Date
+  const now = new Date();
+  document.getElementById('date-str').textContent = now.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+
+  // Charger données dashboard
+  await loadDashboard();
+}
+
+// ════════════════════════════════════════════
+// CHECK SESSION AU DÉMARRAGE
+// ════════════════════════════════════════════
+db.auth.getSession().then(({data:{session}})=>{
+  if(session) initApp(session.user);
+});
+
+db.auth.onAuthStateChange((event,session)=>{
+  if(event==='SIGNED_IN' && session && !currentUser) initApp(session.user);
+});
+
+// ════════════════════════════════════════════
+// NAVIGATION
+// ════════════════════════════════════════════
+document.querySelectorAll('.ni[data-v]').forEach(el=>{
+  el.addEventListener('click',function(){
+    goTo(this.dataset.v);
+  });
+});
+
+function goTo(v){
+  document.querySelectorAll('.ni').forEach(n=>n.classList.remove('on'));
+  document.querySelectorAll('.view').forEach(x=>x.classList.remove('on'));
+  const nav = document.querySelector(`.ni[data-v="${v}"]`);
+  if(nav) nav.classList.add('on');
+  const vEl = document.getElementById('v-'+v);
+  if(vEl) vEl.classList.add('on');
+  if(v==='kanban') loadKanban();
+  if(v==='equipe') loadEquipe();
+  if(v==='clients') loadClients();
+  if(v==='alertes') loadAlertes();
+  if(v==='factures') loadFactures();
+}
+
+// ════════════════════════════════════════════
+// DASHBOARD
+// ════════════════════════════════════════════
+async function loadDashboard(){
+  // Compteurs
+  const [{count:cDos},{count:cCl},{count:cEq}] = await Promise.all([
+    db.from('dossiers').select('*',{count:'exact',head:true}).eq('statut','Actif'),
+    db.from('clients').select('*',{count:'exact',head:true}),
+    db.from('profils').select('*',{count:'exact',head:true}).eq('actif',true),
+  ]);
+  const {count:cAl} = await db.from('dossiers').select('*',{count:'exact',head:true}).eq('alerte',true);
+
+  document.getElementById('kv-dos').textContent = cDos||0;
+  document.getElementById('kv-cl').textContent = cCl||0;
+  document.getElementById('kv-eq').textContent = cEq||0;
+  document.getElementById('kv-al').textContent = cAl||0;
+  document.getElementById('nb-dos').textContent = cDos||0;
+  document.getElementById('nb-al').textContent = cAl||0;
+
+  // Dossiers récents
+  const {data:dos} = await db.from('dossiers').select('*').order('created_at',{ascending:false}).limit(5);
+  const ddEl = document.getElementById('dash-dos');
+  if(!dos||dos.length===0){
+    ddEl.innerHTML = '<div style="text-align:center;color:var(--txt3);font-size:12px;padding:20px">Aucun dossier pour l\'instant.<br>Créez votre premier dossier !</div>';
+  } else {
+    ddEl.innerHTML = dos.map(d=>{
+      const jl=JALONS[d.jalon]||JALONS[0];
+      return `<div class="sr" style="cursor:pointer" onclick="openDossier('${d.id}')">
+        <div><div style="font-size:12.5px;font-weight:500;color:var(--txt)">${d.raison_sociale}</div>
+        <div style="font-size:10.5px;color:var(--txt3);margin-top:1px">${d.reference} · ${d.client_nom||'—'}</div></div>
+        <span class="bdg" style="background:${jl.bg};color:${jl.col};font-size:10px">${jl.code}</span>
+      </div>`;
+    }).join('');
+  }
+
+  // Équipe mini
+  const {data:eq} = await db.from('profils').select('*').eq('actif',true).limit(4);
+  const eqEl = document.getElementById('dash-equipe');
+  if(!eq||eq.length===0){
+    eqEl.innerHTML = '<div style="text-align:center;color:var(--txt3);font-size:12px;padding:20px">Invitez vos collaborateurs à créer leur compte.</div>';
+  } else {
+    eqEl.innerHTML = eq.map(p=>`
+      <div class="sr">
+        <div style="display:flex;align-items:center;gap:8px">
+          <div style="width:26px;height:26px;border-radius:50%;background:${p.avatar_couleur||'var(--or)'};display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:800;color:#fff;flex-shrink:0">${p.avatar_initiales||'?'}</div>
+          <div><div style="font-size:12px;color:var(--txt)">${p.prenom} ${p.nom}</div><div style="font-size:10px;color:var(--txt3)">${ROLE_LABELS[p.role]||p.role}</div></div>
+        </div>
+        <span class="bdg bgy">${p.departement||'—'}</span>
+      </div>`).join('');
+  }
+
+  // Alertes mini
+  const {data:al} = await db.from('dossiers').select('*').eq('alerte',true).limit(3);
+  const alEl = document.getElementById('dash-alerts');
+  if(!al||al.length===0){
+    alEl.innerHTML = '<div style="text-align:center;color:var(--gr);font-size:12px;padding:20px">✅ Aucune alerte active</div>';
+  } else {
+    alEl.innerHTML = `<div class="al-list">`+al.map(d=>`
+      <div class="ali" style="cursor:pointer" onclick="openDossier('${d.id}')">
+        <div class="ali-dot"></div>
+        <div><div class="ali-t">${d.reference}</div><div class="ali-s">${d.raison_sociale} · J${d.jalon} · ${d.jours_en_cours}j</div></div>
+      </div>`).join('')+'</div>';
+  }
+}
+
+// ════════════════════════════════════════════
+// KANBAN
+// ════════════════════════════════════════════
+async function loadKanban(){
+  const board = document.getElementById('kanban-board');
+  board.innerHTML = '<div class="loading"><div class="spin"></div>Chargement...</div>';
+  const {data:dos} = await db.from('dossiers').select('*, profils(nom,prenom,avatar_initiales,avatar_couleur)').eq('statut','Actif').order('created_at',{ascending:false});
+  document.getElementById('kb-p').textContent = `${(dos||[]).length} dossiers actifs`;
+  board.innerHTML = '';
+  JALONS.forEach((jl,ji)=>{
+    const items = (dos||[]).filter(d=>d.jalon===ji);
+    const col = document.createElement('div');
+    col.className = 'kcol';
+    col.innerHTML = `
+      <div class="kch" style="background:${jl.bg}">
+        <span class="kch-l" style="color:${jl.col}">${jl.code} — ${jl.lbl}</span>
+        <span class="kch-n" style="background:${jl.bg};color:${jl.col}">${items.length}</span>
+      </div>
+      <div class="kb-body">
+        ${items.length===0?'<div style="text-align:center;padding:14px;color:var(--txt3);font-size:11px">Vide</div>':''}
+        ${items.map(d=>{
+          const p = d.profils;
+          return `<div class="kcard" onclick="openDossier('${d.id}')">
+            ${d.alerte?'<div class="kalert"></div>':''}
+            <div class="kcard-ref">${d.reference}</div>
+            <div class="kcard-name">${d.raison_sociale}</div>
+            <div class="kcard-foot">
+              <span class="ktag" style="background:${jl.bg};color:${jl.col}">${d.forme_juridique}</span>
+              <span class="ktag bgy">${d.regime_fiscal||'—'}</span>
+              ${p?`<div class="kcard-av" style="background:${p.avatar_couleur||'var(--or)'}">${p.avatar_initiales||'?'}</div>`:''}
+            </div>
+            <div class="kdays">⏱ ${d.jours_en_cours}j${d.alerte?' <span style="color:var(--re);font-weight:700">· RETARD</span>':''}</div>
+          </div>`;
+        }).join('')}
+      </div>`;
+    board.appendChild(col);
+  });
+}
+
+// ════════════════════════════════════════════
+// ÉQUIPE
+// ════════════════════════════════════════════
+async function loadEquipe(){
+  const {data:eq} = await db.from('profils').select('*').eq('actif',true).order('created_at');
+  document.getElementById('eq-p').textContent = `${(eq||[]).length} membres de SAHAMOU Conseils`;
+  const grid = document.getElementById('equipe-grid');
+  if(!eq||eq.length===0){
+    grid.innerHTML = '<div style="grid-column:span 3;text-align:center;color:var(--txt3);padding:40px">Aucun collaborateur enregistré.<br>Invitez-les à créer leur compte.</div>';
+    return;
+  }
+  // Compter dossiers par consultant
+  const {data:dosCounts} = await db.from('dossiers').select('consultant_id').eq('statut','Actif');
+  const countMap = {};
+  (dosCounts||[]).forEach(d=>{ countMap[d.consultant_id]=(countMap[d.consultant_id]||0)+1; });
+
+  grid.innerHTML = eq.map(p=>{
+    const nb = countMap[p.id]||0;
+    return `<div class="cc" onclick="openConsultant('${p.id}')">
+      <div class="cc-av" style="background:${p.avatar_couleur||'var(--or)'}">${p.avatar_initiales||'?'}</div>
+      <div class="cc-name">${p.prenom} ${p.nom}</div>
+      <div class="cc-role">${ROLE_LABELS[p.role]||p.role}${p.departement?' · '+p.departement:''}</div>
+      <div class="cc-s">
+        <div class="cs"><div class="cs-v" style="color:var(--or)">${nb}</div><div class="cs-l">Dossiers actifs</div></div>
+        <div class="cs"><div class="cs-v" style="color:var(--bl)">${p.telephone||'—'}</div><div class="cs-l">Téléphone</div></div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ════════════════════════════════════════════
+// ALERTES
+// ════════════════════════════════════════════
+async function loadAlertes(){
+  const {data:al} = await db.from('dossiers').select('*').eq('alerte',true).order('updated_at',{ascending:false});
+  document.getElementById('al-p').textContent = `${(al||[]).length} dossier(s) nécessitant une intervention`;
+  document.getElementById('nb-al').textContent = (al||[]).length;
+  const list = document.getElementById('alertes-list');
+  if(!al||al.length===0){
+    list.innerHTML = '<div style="text-align:center;color:var(--gr);font-size:13px;padding:30px">✅ Aucune alerte active — Tout est en ordre !</div>';
+    return;
+  }
+  list.innerHTML = al.map(d=>`
+    <div class="ali" style="justify-content:space-between;align-items:center;gap:10px;cursor:pointer" onclick="openDossier('${d.id}')">
+      <div style="display:flex;align-items:flex-start;gap:9px;flex:1">
+        <div class="ali-dot"></div>
+        <div>
+          <div class="ali-t">${d.reference} — ${d.raison_sociale}</div>
+          <div class="ali-s">Jalon J${d.jalon} · ${d.jours_en_cours} jours en cours · ${d.forme_juridique} · ${d.regime_fiscal}</div>
+        </div>
+      </div>
+      <button class="btn btn-g btn-sm" onclick="resolveAlerte('${d.id}');event.stopPropagation()">Résoudre</button>
+    </div>`).join('');
+}
+
+async function resolveAlerte(id){
+  await db.from('dossiers').update({alerte:false}).eq('id',id);
+  toast('Alerte marquée comme résolue','gr');
+  loadAlertes();
+  loadDashboard();
+}
+
+// ════════════════════════════════════════════
+// CLIENTS
+// ════════════════════════════════════════════
+async function loadClients(){
+  const {data:cl} = await db.from('clients').select('*').order('created_at',{ascending:false});
+  document.getElementById('cl-p').textContent = `${(cl||[]).length} clients dans la base`;
+  const tbody = document.getElementById('clients-body');
+  if(!cl||cl.length===0){
+    tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;color:var(--txt3);padding:30px">Aucun client enregistré</td></tr>';
+    return;
+  }
+  tbody.innerHTML = cl.map(c=>{
+    const sb = c.statut==='Actif'?'bgr':c.statut==='En attente'?'bor':c.statut==='Prospect'?'bam':'bgy';
+    return `<tr onclick="toast('${c.nom} sélectionné','bl')">
+      <td class="b">${c.nom}</td>
+      <td>${c.type}</td>
+      <td><span class="bdg ${sb}">${c.statut}</span></td>
+      <td>${c.telephone||'—'}</td>
+      <td style="color:var(--txt3)">${new Date(c.created_at).toLocaleDateString('fr-FR')}</td>
+    </tr>`;
+  }).join('');
+}
+
+// ════════════════════════════════════════════
+// FACTURES
+// ════════════════════════════════════════════
+async function loadFactures(){
+  const {data:fac} = await db.from('factures').select('*').order('created_at',{ascending:false});
+  const enAttente = (fac||[]).filter(f=>f.statut==='En attente').reduce((s,f)=>s+f.montant_fcfa,0);
+  document.getElementById('fac-p').textContent = `${(fac||[]).length} factures · ${enAttente.toLocaleString('fr-FR')} FCFA en attente`;
+  const tbody = document.getElementById('factures-body');
+  if(!fac||fac.length===0){
+    tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:var(--txt3);padding:30px">Aucune facture enregistrée</td></tr>';
+    return;
+  }
+  tbody.innerHTML = fac.map(f=>{
+    const sb = f.statut==='Payee'||f.statut==='Payée'?'bgr':f.statut==='En retard'?'bre':'bor';
+    return `<tr>
+      <td class="b">${f.numero}</td>
+      <td>${f.client_nom||'—'}</td>
+      <td>${f.description||'—'}</td>
+      <td class="b">${f.montant_fcfa.toLocaleString('fr-FR')} FCFA</td>
+      <td><span class="bdg ${sb}">${f.statut}</span></td>
+      <td style="color:var(--txt3)">${f.date_echeance||'—'}</td>
+    </tr>`;
+  }).join('');
+}
+
+// ════════════════════════════════════════════
+// PANEL — DOSSIER DETAIL
+// ════════════════════════════════════════════
+async function openDossier(id){
+  const {data:d} = await db.from('dossiers').select('*, profils(nom,prenom,avatar_initiales,avatar_couleur)').eq('id',id).single();
+  if(!d) return;
+  const jl = JALONS[d.jalon];
+  document.getElementById('ph-ref').textContent = d.reference;
+  document.getElementById('ph-title').textContent = d.raison_sociale;
+  document.getElementById('ph-bdg').innerHTML = `
+    <span class="bdg bor">${d.forme_juridique}</span>
+    <span class="bdg bbl" style="margin-left:5px">${d.regime_fiscal||'—'}</span>
+    ${d.alerte?'<span class="bdg bre" style="margin-left:5px">⚠️ ALERTE</span>':''}`;
+
+  // Charger pièces
+  const {data:pieces} = await db.from('pieces').select('*').eq('dossier_id',id);
+
+  const p = d.profils;
+  document.getElementById('panel-body').innerHTML = `
+    <div class="ps">
+      <div class="ps-t">Informations</div>
+      <div class="pi-g">
+        <div class="pi"><div class="pi-l">Capital</div><div class="pi-v">${(d.capital_fcfa||0).toLocaleString('fr-FR')} FCFA</div></div>
+        <div class="pi"><div class="pi-l">Forme</div><div class="pi-v">${d.forme_juridique}</div></div>
+        <div class="pi"><div class="pi-l">Client</div><div class="pi-v">${d.client_nom||'—'}</div></div>
+        <div class="pi"><div class="pi-l">Consultant</div><div class="pi-v" style="display:flex;align-items:center;gap:5px">
+          ${p?`<span style="width:16px;height:16px;border-radius:50%;background:${p.avatar_couleur||'var(--or)'};display:inline-flex;align-items:center;justify-content:center;font-size:7px;font-weight:800;color:#fff">${p.avatar_initiales||'?'}</span>${p.prenom} ${p.nom}`:'Non assigné'}
+        </div></div>
+        <div class="pi"><div class="pi-l">Régime fiscal</div><div class="pi-v">${d.regime_fiscal||'—'}</div></div>
+        <div class="pi"><div class="pi-l">Durée en cours</div><div class="pi-v" style="color:${d.alerte?'var(--re)':'var(--txt)'}">${d.jours_en_cours} jours${d.alerte?' ⚠️':''}</div></div>
+      </div>
+      ${d.notes?`<div style="margin-top:10px;background:var(--bg3);border-radius:5px;padding:9px 11px;font-size:11.5px;color:var(--txt2)">${d.notes}</div>`:''}
+    </div>
+    <div class="ps">
+      <div class="ps-t">Jalon : <span style="color:${jl.col}">${jl.code} — ${jl.lbl}</span></div>
+      <div class="tl">
+        ${JALONS.map((j,i)=>{
+          const st=i<d.jalon?'done':i===d.jalon?'act':'';
+          return `<div class="tli"><div class="tlid ${st}"></div>
+            <div class="tli-l" style="color:${st===''?'var(--txt3)':'var(--txt)'}">${j.code} — ${j.lbl}</div>
+            <div class="tli-s">${st==='done'?'<span style="color:var(--gr)">✓ Complété</span>':st==='act'?'<span style="color:var(--or)">En cours</span>':'En attente'}</div>
+          </div>`;
+        }).join('')}
+      </div>
+    </div>
+    <div class="ps">
+      <div class="ps-t">Pièces justificatives (${(pieces||[]).length})</div>
+      ${pieces&&pieces.length>0?`
+        <div class="cl">
+          ${pieces.map(p=>`
+            <div class="cli ${p.statut==='recu'?'ck':p.statut==='manquant'?'miss':''}" onclick="togglePiece('${p.id}','${p.statut}')">
+              <div class="cli-box">${p.statut==='recu'?'<svg width="8" height="8" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>':''}</div>
+              <span class="cli-lbl">${p.libelle}</span>
+              <span class="cli-st">${p.statut==='recu'?'Reçu':p.statut==='manquant'?'Manquant':'En attente'}</span>
+            </div>`).join('')}
+        </div>`:`
+        <div style="text-align:center;color:var(--txt3);font-size:12px;padding:14px">
+          Aucune pièce enregistrée
+          <br><button class="btn btn-g btn-sm" style="margin-top:8px" onclick="initPieces('${id}')">Initialiser la checklist</button>
+        </div>`}
+    </div>
+    <div style="display:flex;gap:8px;margin-top:6px">
+      ${d.jalon<6?`<button class="btn btn-p" style="flex:1" onclick="advanceJalon('${id}',${d.jalon})">Jalon suivant →</button>`:'<button class="btn" style="flex:1;background:var(--gr-dim);color:var(--gr);border:none;cursor:default">✓ Dossier clôturé</button>'}
+      <button class="btn btn-g" onclick="toggleAlerte('${id}',${d.alerte})">${d.alerte?'✓ Résoudre alerte':'⚠️ Signaler'}</button>
+    </div>`;
+  document.getElementById('ov').classList.add('on');
+}
+
+async function advanceJalon(id, current){
+  const newJ = Math.min(current+1, 6);
+  await db.from('dossiers').update({jalon:newJ, updated_at:new Date().toISOString()}).eq('id',id);
+  await db.from('historique_jalons').insert({dossier_id:id, jalon_from:current, jalon_to:newJ, effectue_par:currentUser?.id});
+  toast(`Jalon avancé → ${JALONS[newJ].code} : ${JALONS[newJ].lbl}`,'gr');
+  openDossier(id);
+  if(document.getElementById('v-kanban').classList.contains('on')) loadKanban();
+  loadDashboard();
+}
+
+async function toggleAlerte(id, current){
+  await db.from('dossiers').update({alerte:!current}).eq('id',id);
+  toast(current?'Alerte résolue':'Dossier signalé en alerte',current?'gr':'or');
+  openDossier(id);
+  loadDashboard();
+}
+
+async function initPieces(dossierId){
+  const inserts = PIECES_DEFAULT.map(l=>({dossier_id:dossierId, libelle:l, statut:'en_attente'}));
+  await db.from('pieces').insert(inserts);
+  toast('Checklist initialisée','gr');
+  openDossier(dossierId);
+}
+
+async function togglePiece(id, currentSt){
+  const next = currentSt==='en_attente'?'recu':currentSt==='recu'?'manquant':'en_attente';
+  await db.from('pieces').update({statut:next}).eq('id',id);
+  // Refresh the current dossier panel
+  const {data} = await db.from('pieces').select('dossier_id').eq('id',id).single();
+  if(data) openDossier(data.dossier_id);
+}
+
+// ════════════════════════════════════════════
+// PANEL — CONSULTANT DETAIL
+// ════════════════════════════════════════════
+async function openConsultant(id){
+  const {data:p} = await db.from('profils').select('*').eq('id',id).single();
+  if(!p) return;
+  const {data:myDos} = await db.from('dossiers').select('*').eq('consultant_id',id).eq('statut','Actif');
+  document.getElementById('ph-ref').textContent = ROLE_LABELS[p.role]||p.role;
+  document.getElementById('ph-title').textContent = p.prenom+' '+p.nom;
+  document.getElementById('ph-bdg').innerHTML = `<span class="bdg bor">${(myDos||[]).length} dossiers actifs</span>${p.departement?`<span class="bdg bgy" style="margin-left:5px">${p.departement}</span>`:''}`;
+  document.getElementById('panel-body').innerHTML = `
+    <div class="ps">
+      <div class="ps-t">Informations</div>
+      <div class="pi-g">
+        <div class="pi"><div class="pi-l">Rôle</div><div class="pi-v">${ROLE_LABELS[p.role]||p.role}</div></div>
+        <div class="pi"><div class="pi-l">Département</div><div class="pi-v">${p.departement||'—'}</div></div>
+        <div class="pi"><div class="pi-l">Téléphone</div><div class="pi-v">${p.telephone||'—'}</div></div>
+        <div class="pi"><div class="pi-l">Dossiers actifs</div><div class="pi-v" style="color:var(--or)">${(myDos||[]).length}</div></div>
+      </div>
+    </div>
+    <div class="ps">
+      <div class="ps-t">Dossiers assignés (${(myDos||[]).length})</div>
+      ${!myDos||myDos.length===0?
+        '<div style="text-align:center;color:var(--txt3);font-size:12px;padding:20px">Aucun dossier actif assigné</div>':
+        `<div style="display:flex;flex-direction:column;gap:6px">
+          ${myDos.map(d=>{
+            const jl=JALONS[d.jalon];
+            return `<div style="display:flex;align-items:center;gap:8px;padding:9px 11px;background:var(--bg3);border-radius:5px;border:1px solid var(--bdr);cursor:pointer" onclick="openDossier('${d.id}')">
+              <div style="flex:1"><div style="font-size:12px;font-weight:500;color:var(--txt)">${d.raison_sociale}</div>
+              <div style="font-size:10px;color:var(--txt3);margin-top:1px">${d.reference}</div></div>
+              <span class="bdg" style="background:${jl.bg};color:${jl.col};font-size:9.5px">${jl.code}</span>
+              ${d.alerte?'<span class="bdg bre" style="font-size:9px">⚠️</span>':''}
+            </div>`;
+          }).join('')}
+        </div>`}
+    </div>`;
+  document.getElementById('ov').classList.add('on');
+}
+
+// ════════════════════════════════════════════
+// PANEL CLOSE
+// ════════════════════════════════════════════
+function closePanel(e){
+  if(!e||e.target===document.getElementById('ov'))
+    document.getElementById('ov').classList.remove('on');
+}
+
+// ════════════════════════════════════════════
+// MODALS
+// ════════════════════════════════════════════
+function openModal(){ document.getElementById('m-dossier').classList.add('on'); }
+function openModalClient(){ document.getElementById('m-client').classList.add('on'); }
+function openModalFacture(){ document.getElementById('m-facture').classList.add('on'); }
+function closeM(id){ document.getElementById(id).classList.remove('on'); }
+function closeMd(e,id){ if(e.target===document.getElementById(id)) closeM(id); }
+
+async function createDossier(){
+  const rs = document.getElementById('d-rs').value.trim();
+  const fj = document.getElementById('d-fj').value;
+  if(!rs||!fj){toast('Remplissez les champs obligatoires','or');return;}
+  const btn = document.getElementById('btn-crd');
+  btn.disabled=true; btn.textContent='Création...';
+  // Générer référence
+  const {count} = await db.from('dossiers').select('*',{count:'exact',head:true});
+  const ref = `SC-${new Date().getFullYear()}-${String((count||0)+1).padStart(4,'0')}`;
+  const {error} = await db.from('dossiers').insert({
+    reference: ref,
+    raison_sociale: rs.toUpperCase(),
+    forme_juridique: fj,
+    capital_fcfa: parseInt(document.getElementById('d-cap').value)||1000000,
+    regime_fiscal: document.getElementById('d-rf').value,
+    client_nom: document.getElementById('d-cl').value.trim()||null,
+    notes: document.getElementById('d-notes').value.trim()||null,
+    jalon: 0, statut:'Actif', alerte:false, jours_en_cours:0,
+    consultant_id: currentUser?.id,
+    created_by: currentUser?.id,
+  });
+  btn.disabled=false; btn.textContent='Créer le dossier →';
+  if(error){toast('Erreur : '+error.message,'re');return;}
+  closeM('m-dossier');
+  toast(`Dossier ${ref} créé — ${rs}`,'gr');
+  ['d-rs','d-cap','d-cl','d-notes'].forEach(i=>document.getElementById(i).value='');
+  document.getElementById('d-fj').value='';
+  loadDashboard();
+  if(document.getElementById('v-kanban').classList.contains('on')) loadKanban();
+}
+
+async function createClient(){
+  const nom = document.getElementById('c-nom').value.trim();
+  if(!nom){toast('Le nom est obligatoire','or');return;}
+  const {error} = await db.from('clients').insert({
+    nom, type:document.getElementById('c-type').value,
+    statut:document.getElementById('c-st').value,
+    telephone:document.getElementById('c-tel').value.trim()||null,
+    email:document.getElementById('c-email').value.trim()||null,
+  });
+  if(error){toast('Erreur : '+error.message,'re');return;}
+  closeM('m-client');
+  toast(`Client ${nom} ajouté`,'gr');
+  ['c-nom','c-tel','c-email'].forEach(i=>document.getElementById(i).value='');
+  loadClients(); loadDashboard();
+}
+
+async function createFacture(){
+  const num = document.getElementById('f-num').value.trim();
+  const mt = parseInt(document.getElementById('f-mt').value);
+  if(!num||!mt){toast('N° et montant obligatoires','or');return;}
+  const {error} = await db.from('factures').insert({
+    numero:num, client_nom:document.getElementById('f-cl').value.trim()||null,
+    description:document.getElementById('f-desc').value.trim()||null,
+    montant_fcfa:mt, statut:'En attente',
+    date_echeance:document.getElementById('f-ech').value||null,
+  });
+  if(error){toast('Erreur : '+error.message,'re');return;}
+  closeM('m-facture');
+  toast(`Facture ${num} créée`,'gr');
+  ['f-num','f-cl','f-desc','f-mt','f-ech'].forEach(i=>document.getElementById(i).value='');
+  loadFactures();
+}
+
+// ════════════════════════════════════════════
+// ENTER KEY LOGIN
+// ════════════════════════════════════════════
+document.getElementById('l-pass').addEventListener('keydown',e=>{ if(e.key==='Enter') doLogin(); });
+document.getElementById('l-email').addEventListener('keydown',e=>{ if(e.key==='Enter') doLogin(); });
+
+// ════════════════════════════════════════════
+// TOAST
+// ════════════════════════════════════════════
+function toast(msg, type='gr'){
+  const w = document.getElementById('tw');
+  const t = document.createElement('div');
+  const ic = {gr:'✅',re:'🔴',or:'⚠️',bl:'ℹ️'}[type]||'✅';
+  t.className = `tst ${type}`;
+  t.innerHTML = `<span>${ic}</span><span class="tst-msg">${msg}</span>`;
+  w.appendChild(t);
+  setTimeout(()=>{t.style.opacity='0';t.style.transition='opacity .3s';setTimeout(()=>t.remove(),300);},3000);
+}
+</script>
+</body>
+</html>
